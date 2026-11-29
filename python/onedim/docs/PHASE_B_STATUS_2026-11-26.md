@@ -351,3 +351,30 @@ steps (all four geometries, 1092–2323 s). **21 pass, 5 fail, 1 inconclusive.**
 | V7br free surface | **fail** (window criterion) | same CFL (0.45): dissipation ratio 0.996, worst step identical (5.1e-8); at CFL 0.9 C2 has one 10 s window whose mean energy is 2.8e-6 above the previous one (criterion 1e-10), worst single step 2.8e-7; its cumulative energy never exceeds E0 (max drift −3.0e-8) and the 2nd-half trend is negative (−7.2e-7 /s). Dissipation falls with CFL in both schemes (explicit 0.0185 % at 0.1, 0.0148 % at 0.45; C2 0.0147 % at 0.45, 0.0079 % at 0.9) |
 | V5br | 1 pass, 4 fail, 1 inconclusive | envelope ratio C2 (0.9) / explicit reference: free bump 2.94, inflow 1.31, tailwater 1.83; conduit inflow 10.5, tailwater 1.00, bump 0.15 (pass, end states agree 6e-8). The reference runs at CFL 0.1 (free) and 0.104 (conduit); a first-order scheme is more diffusive at a small CFL, so the comparison mixes the C2 effect with the CFL effect; it has no same-CFL control, unlike V7br. The ratio is a maximum over windows and is not normalised to the disturbance size |
 | COST (20 s) | reported | speed-up of C2 (CFL 0.9) over the explicit scheme at 0.9 × its predicted critical CFL: conduit → 1 m 4.1 ×; free 0.0667 → 1 m 1.4 ×; breach conduit 0.5 × 0.5 → 20 m (h 3 m) **46 ×** (4731 vs 335 193 steps; 15 s vs 698 s); breach open 2 → 40 m 2.3 ×. Per-step cost C2 2.9–3.2 ms vs 2.1–2.7 ms. End-stage differences 0.006–0.64 mm, except breach open 2 → 40 m: **11.0 mm** (unexplained; the explicit CFL 0.328 is within the ±9 % uncertainty of (N.1), so the explicit run may itself be marginally unstable) |
+
+## 15. C2 verification, revision 3: same-CFL controls (2026-11-29)
+
+Commit `96bc417`, user's PC, 2266 s. Log: `docs/logs/onedim_c2_followup_20261129_140136.log`.
+**1 pass, 0 fail, 6 inconclusive** (the six are end-state comparisons only).
+
+- **V5bs (same-CFL control)**: in all six disturbance cases C2 and the explicit scheme at the same stable
+  CFL have the same oscillation envelope: maximum ratio over the gated windows 0.76–1.02 (limit 1.25);
+  window by window the inflow cases agree to 0.98–1.02. Every end state is INCONCLUSIVE: no run, C2 or
+  explicit, reached a residual of 1e-10 within 600 s more (frictionless reaches with a reflecting
+  discharge boundary). The large ratios of C2 at CFL 0.9 against explicit at 0.45 / 0.186 (up to 21 ×
+  in single late windows) are a CFL effect: the first-order scheme damps less at a larger CFL; at the
+  same CFL the two schemes coincide.
+- **V7bs (CFL 0.8 control) — PASS**: at CFL 0.8 the explicit scheme is stable and shows the same 10 s
+  window-mean energy rise as C2 (7.2e-7 vs 6.3e-7), the same worst single step (1.9e-7 vs 2.0e-7) and
+  dissipation (C2/explicit 0.968). The rise grows with CFL in the base scheme (0 at 0.45, 7e-7 at 0.8;
+  C2 2.8e-6 at 0.9); cumulative energy stays below E0 in every run. It is a property of the first-order
+  explicit scheme at large CFL, not of C2.
+- **COSTs (breach open 2 → 40 m)**: the 11 mm came from the explicit run at 0.9 × the (N.1) critical
+  CFL, which is unstable (late junction oscillation 1.67 mm against 0.04 mm in the others); explicit
+  at 0.5 × and 0.25 × agree to 0.001 mm; C2 at 0.9 and 0.45 agree with them to 0.021 and 0.014 mm. So
+  (N.1) over-predicts the critical CFL of this case by more than 11 % (outside the ±9 % of §7a).
+  Against the stable explicit run (0.5 ×: 8.9 s), C2 at 0.9 (2.0 s) is 4.4 × faster.
+
+With §§13–15, every C2 acceptance item of note 06 §12 is met at the tested cases, except end-state
+comparisons after disturbances, which remain inconclusive because the frictionless test reaches do
+not settle to 1e-10 within the run time (for C2 and for the explicit scheme alike).
