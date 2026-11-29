@@ -388,7 +388,8 @@ attempted.
 Implementation as an experimental option (`interface_coupling="c2"`), after review of this draft; the
 explicit solver stays the default until the plan passes. **Outcome (decision 6-22, user, 2026-11-29):** C2 is the
 default, the explicit interface the selectable reference; see Part 6 §6.13 and status §§13–16. V14 is
-met except the B12d free outlet, which does not reach a steady state in either scheme (open). Acceptance order (user, 2026-11-28): algebra
+met except the B12d free outlet, which does not reach a steady state in either scheme (open).
+V15 was not run: the stable explicit scheme at the same or a smaller step served as the reference. Acceptance order (user, 2026-11-28): algebra
 and CFL condition (§9.4, §9.4a); V5–V8; V9–V13; V14; V15–V16.
 
 | test | content | pass condition |

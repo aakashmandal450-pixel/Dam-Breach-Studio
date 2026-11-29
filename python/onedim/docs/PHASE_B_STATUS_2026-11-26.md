@@ -386,6 +386,12 @@ reference, as a conditional numerical-method approval on the evidence of §§13�
 is not a claim that the solver is validated. Still open: the B12d free outlet (no steady state), the
 contraction loss 6-16, and end-state comparisons after disturbances (inconclusive).
 
+Correction to the last paragraph of §15: note 06 §12 also lists V15, a comparison with C3 (local
+subcycling of the two cells) and C1 (relaxation). V15 was not run; in its place the stable explicit
+scheme at the same or a smaller step was the reference (V5bs, V7bs, V12r, COSTs). The V7(b) criterion
+"decay rate within 20 % of the C3 reference" was likewise checked against the explicit scheme at the same
+CFL. So not every item of §12 is met: V15 remains open, and is listed with the other open items.
+
 Code: `Model(interface_coupling=...)` defaults to `"c2"` (independent blocks); `"none"` or `"explicit"`
 selects the explicit reference; any other value is an error; `ONEDIM_COUPLING` overrides the default for
 a whole suite. The B12d diagnostic scripts (`b12d_*.py`) study the explicit instability and are pinned to
