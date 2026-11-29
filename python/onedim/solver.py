@@ -71,9 +71,14 @@ class Model:
         self.bc_left = bc_left or {"type": "wall"}
         self.bc_right = bc_right or {"type": "wall"}
         self.cfl, self.h_dry = cfl, h_dry
-        # interface coupling at expansions: "none" (explicit, default) or "c2" (note 06, draft 2.1, §9;
-        # experimental). The environment variables allow whole test suites to be run with C2.
-        self.coupling = interface_coupling or os.environ.get("ONEDIM_COUPLING", "none")
+        # interface coupling at expansions (decision 6-22): "c2" (default; note 06, draft 2.1, §9) or
+        # "none" (explicit reference, also accepted as "explicit"). ONEDIM_COUPLING overrides the default
+        # for whole test suites, e.g. ONEDIM_COUPLING=none reruns the explicit reference baseline.
+        coup = interface_coupling or os.environ.get("ONEDIM_COUPLING", "c2")
+        coup = "none" if coup == "explicit" else coup
+        if coup not in ("c2", "none"):
+            raise ValueError(f"interface_coupling must be 'c2' or 'none'/'explicit', got {coup!r}")
+        self.coupling = coup
         self.c2_mode = c2_mode or os.environ.get("ONEDIM_C2_MODE", "independent")   # or "chain"
         self.c2_blocks = 0; self.c2_fallback = 0; self.c2_skipped_ad = 0; self.c2_max_rel = 0.0
         self.recon = recon                      # "discharge_width" (6.14a, decision 6-19) or "velocity" ((6.14), comparison only)

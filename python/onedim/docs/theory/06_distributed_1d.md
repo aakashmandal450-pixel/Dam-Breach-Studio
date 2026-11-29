@@ -1,10 +1,13 @@
 # Theory, Part 6 — The distributed 1-D breach engine
 
-*Distributed 1-D morphodynamic breach model (`python/onedim`, branch `1D`) · draft 3.2 · 2026-11-26 ·
+*Distributed 1-D morphodynamic breach model (`python/onedim`, branch `1D`) · draft 3.3 · 2026-11-29 ·
 status: **theory architecture signed off by the user (2026-11-26)**; accepted decisions frozen, 6-11
 accepted for v1. Draft 3.2 records the first phase B results and the user's decisions on them
 (6-19 to 6-21, §6.0). The step-face closure (6.16b) remains conditional; the brink closure needs no
-fallback for the tested cases (B12b passed). The reference claim audit (Appendix 6B) continues.*
+fallback for the tested cases (B12b passed). Draft 3.3 records decision 6-22: the locally implicit
+expansion coupling C2 (note 06) becomes the default, with the explicit interface kept as the reference
+option; a conditional numerical-method approval, not a validation of the solver. The reference claim
+audit (Appendix 6B) continues.*
 
 *Decisions taken before this draft (plan §6, 2026-11-26): two tracks; Preissmann slot; explicit finite
 volume with HLLC and hydrostatic reconstruction; debris by per-cell sediment transport; package
@@ -13,6 +16,16 @@ decisions 2–4 are written into §6.4, §6.5, §6.7 and §6.10. New decisions r
 collected in §6.13.*
 
 ## 6.0 Changes
+
+### Draft 3.3 (C2 default at expansion interfaces, user decision, 2026-11-29)
+
+Evidence: phase B status §§13–15 (`python/onedim/docs/PHASE_B_STATUS_2026-11-26.md`, commit `fbeb7e4`)
+and the expansion-stability note (`06_note_expansion_stability.md`, draft 2.1).
+
+| finding | decision (user, 2026-11-29) | where |
+|---|---|---|
+| the explicit interface at an expansion is unstable above a critical CFL that does not depend on Δs or a_s ((N.1); for a full conduit CFL_crit ≈ 3/(1 + A_w/A_n)); C2 solves the two coupling links of the two cells implicitly and is stable at CFL 0.9 in every linearised case, at every spacing and for successive expansions; at the same CFL as a stable explicit run it gives the same disturbance envelope (0.76–1.02) and the same energy behaviour; it agrees with the stable explicit solution within 0.021 mm and is 1.4–46 × faster at the tested cases | **6-22 accepted (conditional)**: C2 is the default expansion-interface method (`interface_coupling="c2"`, independent blocks); the explicit interface stays selectable (`"none"`/`"explicit"`, or `ONEDIM_COUPLING=none`) as the reference; (6.14a) and (6.16b) unchanged | §6.5.5, §6.13 |
+| not closed by 6-22 | the B12d free outlet does not reach a steady state; contraction loss 6-16 open; end-state comparisons after disturbances inconclusive (frictionless reaches do not settle) | §6.10, §6.13 |
 
 ### Draft 3.2 (first phase B results, user decisions, 2026-11-26)
 
@@ -580,6 +593,18 @@ CFL is a numerical parameter; the dt-convergence study repeats each case at CFL/
 cells c_i = a_s, so the slot sets Δt there. P1 estimate: Δs = 0.03 m, a_s = 50 m/s → Δt ≈ 5 × 10⁻⁴ s,
 about 3 × 10⁶ steps to 1560 s over ~300 cells — feasible in compiled numerics, and budgeted as plan
 risk 3.
+
+**Expansion interfaces: locally implicit coupling C2 (decision 6-22, draft 3.3).** With the explicit
+interface (6.13)–(6.16b), the first wide cell of an expansion and its narrow neighbour form a feedback
+loop (the wide cell's discharge drives the narrow cell's mass flux, the narrow cell's stage loads the
+wide cell's face) that is unstable above a critical CFL independent of Δs and a_s (note 06, (N.1)).
+By default the two links are solved implicitly in a 2 × 2 block per expansion interface (note 06 §9);
+the corrections are applied to the shared interface fluxes, so water and solids stay conservative, and a
+block reverts to the explicit fluxes if it would make either cell negative. The block is inactive at
+contractions and where the CFL bound of note 06 §9.4a on |a| or |d| is not met; these cases are counted.
+The explicit interface stays available as the reference (`interface_coupling="none"`), and any result
+that depends on the coupling is reported with both. C2 changes no closure: (6.14a) and (6.16b) are the
+same in both modes.
 
 **Friction, point-implicit.** After the flux update, the friction source is integrated implicitly in
 Q over the step (Liang and Marche 2009†):
@@ -1262,6 +1287,7 @@ patch; it is not built to force agreement with one experiment.
 
 ## 6.13 Decisions
 
+Draft 3.3 (user, 2026-11-29): 6-22 accepted as a conditional numerical-method approval.
 Draft 3.2 (user, 2026-11-26): 6-19, 6-20 and 6-21 accepted; 6-16 kept open; 6-18 not needed for the
 B12b cases. Status at sign-off (user, 2026-11-26): 6-1, 6-3, 6-5, 6-6, 6-8, 6-9, 6-10, 6-11, 6-12, 6-13, 6-14,
 6-16 (test first) and 6-17 accepted and frozen; 6-2, 6-4 + 6-15, 6-7 and 6-18 conditional on their phase B
@@ -1289,6 +1315,7 @@ and C tests.
 | 6-19 | reconstruction at a width change | **accepted (user, 2026-11-26)**: (6.14a), discharge carried through a width change, velocity through a bed step; a reconstruction rule only, no loss coefficient; verified further in B12a–d |
 | 6-20 | B2 dry front | **accepted (user, 2026-11-26)**: the exact-front 1 % target stays and its failure is reported as a known first-order limitation; same-threshold front diagnostic added; B2 does not block the phase B baseline |
 | 6-21 | B12c energy criterion | **accepted (user, 2026-11-26)**: refinement-based gate (§6.10); the strict per-cell test kept as a diagnostic |
+| 6-22 | coupling at expansion interfaces | **accepted, conditional (user, 2026-11-29)**: C2 (note 06 §9, independent blocks) is the default; the explicit interface is kept as the selectable reference. Evidence: status §§13–15, commit `fbeb7e4` (V5r 18/18, V9–V13, V12r 0.47 mm ≤ 1 mm, V5bs same-CFL envelopes 0.76–1.02, V7bs, COSTs 0.021 mm against the stable explicit run). The approval is for the numerical method at the tested expansions; it is not a validation of the solver. Not closed by it: B12d free outlet not steady, 6-16, inconclusive end-state comparisons. The phase B suite is rerun with C2 as the new baseline, with the explicit reference on the same commit |
 
 ---
 

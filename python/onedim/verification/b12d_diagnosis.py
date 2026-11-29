@@ -28,7 +28,12 @@ from __future__ import annotations
 import numpy as np
 
 from ..geometry import conduit, rectangle
-from ..solver import Model, G
+import functools
+from ..solver import Model as _Model, G
+
+# These diagnostics study the explicit expansion interface (B12d instability, note 06). Since decision
+# 6-22 made C2 the solver default, pin them to the explicit reference so their logged results stay reproducible.
+Model = functools.partial(_Model, interface_coupling="none")
 from .junctions import _solve_downstream, junction_relation, borda, _A
 
 A_S0 = 50.0

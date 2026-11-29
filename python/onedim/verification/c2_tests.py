@@ -1,5 +1,6 @@
 """C2 verification (note 06_note_expansion_stability.md, draft 2.1, §§11-12), in the user's acceptance
-order. C2 is the experimental option Model(interface_coupling="c2"); the explicit solver stays default.
+order. C2 was then the experimental option; since decision 6-22 it is the default and every
+build here names its coupling explicitly.
 
 Stage A (linear):     V8 steady-state null test, V9 linearisation (ten N.1 cases), V10 grid spacing,
                       V11 direction, V13 successive expansions (independent blocks and chain solve)
@@ -160,7 +161,8 @@ def v13(kind, mid_cells):
     a = conduit(0.0, 0.2, 0.2, 50.0) if kind == "conduit" else rectangle(0.0, 0.2)
     b = rectangle(0.0, 0.6); c = rectangle(0.0, 2.0)
     cells = [a] * n + [b] * mid_cells + [c] * n
-    m = Model(cells, ds, bc_left={"type": "discharge", "Q": 0.05}, bc_right={"type": "stage", "eta": 0.61}, cfl=0.05)
+    m = Model(cells, ds, bc_left={"type": "discharge", "Q": 0.05}, bc_right={"type": "stage", "eta": 0.61}, cfl=0.05,
+              interface_coupling="none")
     m.set_stage(np.full(len(cells), 0.61)); m.Q = np.full(len(cells), 0.05)
     x0 = steady(m, 60.0)
     d1 = dt_unit(m)

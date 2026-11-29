@@ -378,3 +378,23 @@ Commit `96bc417`, user's PC, 2266 s. Log: `docs/logs/onedim_c2_followup_20261129
 With §§13–15, every C2 acceptance item of note 06 §12 is met at the tested cases, except end-state
 comparisons after disturbances, which remain inconclusive because the frictionless test reaches do
 not settle to 1e-10 within the run time (for C2 and for the explicit scheme alike).
+
+## 16. Decision 6-22: C2 the default (user, 2026-11-29)
+
+The user approved C2 as the default expansion-interface method, with the explicit interface kept as the
+reference, as a conditional numerical-method approval on the evidence of §§13–15 (commit `fbeb7e4`). It
+is not a claim that the solver is validated. Still open: the B12d free outlet (no steady state), the
+contraction loss 6-16, and end-state comparisons after disturbances (inconclusive).
+
+Code: `Model(interface_coupling=...)` defaults to `"c2"` (independent blocks); `"none"` or `"explicit"`
+selects the explicit reference; any other value is an error; `ONEDIM_COUPLING` overrides the default for
+a whole suite. The B12d diagnostic scripts (`b12d_*.py`) study the explicit instability and are pinned to
+`"none"`, and every model in the C2 test scripts names its coupling, so their earlier results reproduce
+unchanged. `run_phase_b` prints the coupling mode at the top of its log.
+
+Baseline run: `run_c2_baseline.ps1` runs the full suite twice on the same commit, C2 default and then
+explicit (`ONEDIM_COUPLING=none`), and writes `onedim_baseline_c2_<stamp>.log` and
+`onedim_baseline_explicit_<stamp>.log` with the commit and the package versions in the header. Earlier
+baselines are kept: `onedim_phaseB_20261126_221044.log` (explicit, 27 pass / 3 fail) and
+`onedim_c2_stageC_20261128_125926.log` (C2 opt-in, 28 pass / 2 fail). Results: to be added.
+

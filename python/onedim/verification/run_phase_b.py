@@ -18,6 +18,8 @@ import numpy as np
 
 from . import riemann as R
 from . import junctions as J
+from ..geometry import rectangle
+from ..solver import Model
 
 RECONS = ("discharge_width", "velocity")     # the first is the solver default and is gated
 GATED = "discharge_width"
@@ -245,6 +247,9 @@ def main():
     jobs, Ns, Nb, spreads = build_jobs(quick)
     T0 = time.time()
     print(f"Phase B first gates {'(quick)' if quick else '(full)'}: {len(jobs)} cases on {workers} workers", flush=True)
+    _probe = Model([rectangle(0.0, 1.0)] * 2, 1.0)
+    print(f"Interface coupling: {_probe.coupling} (C2 mode {_probe.c2_mode}); "
+          f"ONEDIM_COUPLING={os.environ.get('ONEDIM_COUPLING', '(unset -> default c2, decision 6-22)')}", flush=True)
     res, errors = {}, []
     done = 0
     with ProcessPoolExecutor(max_workers=workers) as ex:
